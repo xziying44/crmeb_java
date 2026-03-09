@@ -229,3 +229,23 @@ export function combinationHeaderApi(){
   return request.get('combination/header',{},{noAuth:true});
 }
 
+/**
+ * 促销活动列表
+ */
+export function getPromotionActivityList(data) {
+  return request.get('promotion/activity/list', data, { noAuth: true });
+}
+
+/**
+ * 促销活动详情
+ */
+export function getPromotionActivityDetail(id) {
+  return request.get('promotion/activity/detail/' + id, {}, { noAuth: true });
+}
+
+/**
+ * 促销活动商品列表
+ */
+export function getPromotionActivityProductList(activityId, data) {
+  return request.get('promotion/activity/product/list/' + activityId, data, { noAuth: true });
+}

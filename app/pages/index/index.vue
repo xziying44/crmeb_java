@@ -19,6 +19,10 @@
 							<news v-if="item.name == 'news'&&!item.isHide" :dataConfig="item"></news>
 							<!-- 导航组 -->
 							<menus v-if="item.name == 'menus'&&!item.isHide" :dataConfig="item"></menus>
+							<!-- 分类宫格 -->
+							<categoryGrid v-if="item.name == 'categoryGrid'&&!item.isHide" :dataConfig="item"></categoryGrid>
+							<!-- 活动横幅 -->
+							<activityBanner v-if="item.name == 'activityBanner'&&!item.isHide" :dataConfig="item"></activityBanner>
 							<!-- 文章列表 -->
 							<articleList v-if="item.name == 'homeArticle'&&!item.isHide" :dataConfig="item"></articleList>
 							<!-- 秒杀 -->
@@ -133,6 +137,8 @@
 	import aTip from './components/addTips.vue';
 	import coupon from "@/components/homeIndex/coupon.vue";
 	import menus from "@/components/homeIndex/menus.vue";
+	import categoryGrid from '@/components/homeIndex/categoryGrid.vue';
+	import activityBanner from '@/components/homeIndex/activityBanner.vue';
 	import pictureCube from '@/components/homeIndex/pictureCube'
 	import news from '@/components/homeIndex/news'
 	import goodList from '@/components/homeIndex/goodList'
@@ -191,6 +197,8 @@
 			pageFooter,
 			coupon,
 			menus,
+			categoryGrid,
+			activityBanner,
 			pictureCube,
 			news,
 			goodList,

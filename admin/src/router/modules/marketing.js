@@ -86,6 +86,15 @@ const marketingRouter = {
           },
           component: () => import('@/views/marketing/promotion/buyGift/index'),
         },
+        {
+          path: 'activity',
+          name: 'promotionActivity',
+          meta: {
+            title: '活动管理',
+            noCache: true,
+          },
+          component: () => import('@/views/marketing/promotion/activity/index'),
+        },
       ],
     },
     {

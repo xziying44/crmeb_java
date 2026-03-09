@@ -92,3 +92,58 @@ export function buyGiftUpdateStatusApi(id, status) {
   });
 }
 
+/**
+ * 促销活动 API
+ */
+export function promotionActivityListApi(params) {
+  return request({
+    url: '/admin/promotion/activity/list',
+    method: 'get',
+    params,
+  });
+}
+
+export function promotionActivityDetailApi(id) {
+  return request({
+    url: `/admin/promotion/activity/detail/${id}`,
+    method: 'get',
+  });
+}
+
+export function promotionActivitySaveApi(data) {
+  return request({
+    url: '/admin/promotion/activity/save',
+    method: 'post',
+    data,
+  });
+}
+
+export function promotionActivityUpdateApi(data) {
+  return request({
+    url: '/admin/promotion/activity/update',
+    method: 'post',
+    data,
+  });
+}
+
+export function promotionActivityDeleteApi(id) {
+  return request({
+    url: `/admin/promotion/activity/delete/${id}`,
+    method: 'post',
+  });
+}
+
+export function promotionActivityProductAddApi(data) {
+  return request({
+    url: '/admin/promotion/activity/product/add',
+    method: 'post',
+    data,
+  });
+}
+
+export function promotionActivityProductDeleteApi(id) {
+  return request({
+    url: `/admin/promotion/activity/product/delete/${id}`,
+    method: 'post',
+  });
+}

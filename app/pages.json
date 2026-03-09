@@ -518,6 +518,19 @@
 						"navigationBarTitleText": "代金券购买",
 						"navigationStyle": "custom"
 					}
+				},
+				{
+					"path": "promotion/index",
+					"style": {
+						"navigationBarTitleText": "活动详情",
+						"app-plus": {
+							// #ifdef APP-PLUS
+							"titleNView": {
+								"type": "default"
+							}
+							// #endif
+						}
+					}
 				}
             ]
 		},
