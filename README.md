@@ -1,167 +1,206 @@
- 
-<div align="center" >
-    <img src="https://images.gitee.com/uploads/images/2021/1109/164354_0aafe3d2_892944.gif" />
-</div>
-<div align="center">
+# 祺迹优选（CRMEB Java 定制版）
 
-CRMEB开源商城系统Java版
+基于 CRMEB 开源商城 Java 版 1.4 二次开发的定制电商系统，包含 PC 管理后台、移动商城、业务员 H5 端和后端 API 服务。
 
-</div>
+> `custom` 是本项目的主分支（开发主线）；`1.4` 仅用于跟踪 CRMEB 上游代码。
 
-<div align="center" >
-    <a href="http://www.crmeb.com?from=giteejava">
-        <img src="https://img.shields.io/badge/License-apache2.0-green.svg?style=flat" />
-    </a>
-    <a href='https://gitee.com/ZhongBangKeJi/crmeb_java/members'>
-        <img src='https://gitee.com/ZhongBangKeJi/crmeb_java/badge/fork.svg?theme=dark' alt='fork'></img>
-    </a>
-   <a href='https://gitee.com/ZhongBangKeJi/crmeb_java/stargazers'>
-        <img src='https://gitee.com/ZhongBangKeJi/crmeb_java/badge/star.svg?theme=dark' alt='star'></img>
-    </a>
-</div>
+## 目录结构
 
-####
+| 目录 | 说明 | 技术栈 |
+|------|------|--------|
+| `admin/` | PC 管理后台 | Vue 2.6 + Element UI 2.15 |
+| `app/` | 移动商城（H5 / 微信小程序 / APP） | uni-app（HBuilderX 开发） |
+| `salesman/` | 业务员 H5 端 | Vue 3 + Vite + Vant 4 + Pinia + TypeScript |
+| `crmeb/` | 后端 Maven 多模块工程 | Spring Boot 2.2.6 + MyBatis-Plus 3.3.1 + Spring Security，JDK 8 |
+| `docker/mysql/init/` | Docker 首次启动时自动导入的 SQL | MySQL 8.0 |
+| `docs/plans/` | 定制功能的设计与实施文档 | Markdown |
+| `DEPLOY.md` | 生产环境部署指南（宝塔面板） | — |
 
-<div align="center">
+后端模块：
 
-[官网](https://www.crmeb.com/?from=giteejava) |
-[在线体验](https://admin.java.crmeb.net) |
-[帮助文档](https://doc.crmeb.com/java/crmeb_java) |
-[技术社区](https://www.crmeb.com/ask?from=giteejava)
+| 模块 | 说明 | 默认端口（dev / prod） |
+|------|------|------------------------|
+| `crmeb-admin` | 管理端 API + 定时任务 | 20500 / 20400 |
+| `crmeb-front` | 移动端 API | 20510 / 20410 |
+| `crmeb-service` | 业务逻辑 | — |
+| `crmeb-common` | 实体模型、常量、工具类、异常处理 | — |
 
-[comment]: <> ([宽屏预览]&#40;https://gitee.com/ZhongBangKeJi/crmeb_java/blob/master/README.md&#41;)
+依赖关系：`crmeb-admin` / `crmeb-front` → `crmeb-service` → `crmeb-common`。
 
-</div>
+## 定制功能
 
-<div align="center" >
-    <a href="https://gitee.com/ZhongBangKeJi/crmeb_java/blob/master/README.md">宽 屏 预 览</a>
-</div>
+相对 CRMEB 上游 1.4，本项目新增/改造了以下能力：
 
-<div align="center">
-    如果对您有帮助，您可以点右上角 "Star" ❤️ 支持一下 谢谢！
-</div>
+| 功能 | 说明 | 主要位置 |
+|------|------|----------|
+| 业务员体系 | 业务员与客户管理、客户绑定、推广二维码、业绩统计，独立的业务员 H5 端 | `admin/src/views/salesman/`、`salesman/`、`crmeb-common/model/salesman/`、`SalesmanBindController` |
+| 销存 / 库存 | 供应商、采购入库、出库/入库、盘点、库存流水、库存报表 | `admin/src/views/stock/`、`crmeb-common/model/stock/`、`Stock*Controller` |
+| 买赠 / 满减 | 买赠活动、满减活动（按参与商品子总额计算）、活动商品列表接口 | `admin/src/views/marketing/promotion/`、`crmeb-common/model/promotion/`、`BuyGiftController`、`FullReductionController` |
+| 代金券 | 代金券购买、抵扣、取消/退款回滚；发券先原子扣减，防止并发超发 | `admin/src/views/marketing/voucher/`、`VoucherController`、订单/优惠券 Service |
+| 活动横幅 | 管理端配置横幅，移动端首页展示 | `admin/src/views/marketing/banner/`、`crmeb-common/model/activity/`、`ActivityBannerController` |
+| 首页分类宫格 | 移动端首页分类宫格组件 | `app/` 首页组件 |
+| 一号通开关 | 一号通功能可选开关，默认关闭，未配置时页面不报错 | 相关 `SystemConfig` 与服务层 |
+| 安全与并发加固 | 生产库/Redis 口令改为环境变量注入；核销、库存、优惠券改为原子条件更新 | `application-prod.yml`、订单/库存/优惠券 Service |
 
+## 分支规范
 
----
-### 📖 项目介绍：
+| 分支 | 定位 |
+|------|------|
+| `custom` | **主分支（开发主线）**，所有定制功能与修复最终在此汇总 |
+| `1.4` | 上游 CRMEB 官方分支，仅用于跟踪上游代码，不直接提交业务改动 |
+| `feature/*`、`fix/*` 等 | 特性/修复分支，从 `custom` 拉出，开发完成后合并回 `custom` |
 
-CRMEB开源商城系统Java版，是一款基于Apache-2.0协议发布的开源电商解决方案。代码全开源无加密，可免费商用，适合各类企业及开发者快速构建多端一体化商城。
+**收尾要求：每次开发特性分支后，必须完成合并到 `custom` 分支才算收尾。**
 
-#### 技术架构
-系统采用Java + Vue + uni-app技术栈，基于SpringBoot框架构建，前后端分离架构设计清晰。借助uni-app的跨端能力，轻松实现小程序、公众号、H5、APP、PC端全覆盖，数据统一、业务同步，极大提升开发与维护效率。同时，系统代码规范清晰，注释详尽，二次开发十分方便。
+1. 开发前从最新的 `custom` 拉出特性分支；
+2. 功能自测通过后，将特性分支合并回 `custom`（推荐 PR/MR 或 `git merge --no-ff`）；
+3. 合并后推送 `custom`，并删除已合并的特性分支（本地与远程）；
+4. 只有合并进 `custom` 的代码才算交付完成，避免长期游离的分支把仓库搞乱。
 
-#### 核心功能
-管理功能全面
-系统核心管理功能完善，包含商品管理（支持SKU、属性、分类、评价）、订单管理、用户管理、购物车、物流管理、财务统计、多种支付方式等。
+> 需要同步上游更新时，从 `1.4` 合并进 `custom`，不要把定制改动反向提交到 `1.4`。
 
-#### 丰富的营销工具
-10余种营销功能能充分满足日常需求，包括拼团、砍价、秒杀、优惠券、签到、积分、等级会员、余额充值、分销裂变、活动边框、氛围图等，可灵活设置活动规则。
+## 环境要求
 
-#### 可视化页面DIY装修
-系统支持页面DIY设计，内置21种组件可自由拖拽设置，无需编码即可快速搭建个性化页面。<br>
-图片热区：在一张图片中，为不同位置添加不同的跳转链接。<br>
-图片魔方：一个组件，6种布局样式可选，能灵活满足使用需求。<br>
-导航跳转：不仅能跳转商城内部页面，也能根据具体的运营环境跳转小程序、H5等。<br>
-每种组件都有多种样式可选，组件细节支持自由调整。<br>
+- JDK 1.8
+- Maven 3.6+
+- Node.js：管理后台建议 Node 14/16（Vue CLI 4）；业务员端需 Node 20.19+ 或 22.12+（Vite 7）
+- Docker + Docker Compose（本地 MySQL / Redis）
+- HBuilderX（移动端）
 
-#### 社区共建计划
-我们致力于打造开发者友好生态，开放源码、持续更新功能模块，并欢迎开发者提交优化建议或贡献代码。通过共享技术成果，降低行业重复造轮子成本，推动开源电商系统的可持续发展。
+## 本地开发
 
-CRMEB开源商城PHP：https://gitee.com/ZhongBangKeJi/CRMEB
+### 1. 启动 MySQL / Redis
 
+```bash
+cp .env.example .env   # 按需修改端口和口令
+docker compose up -d mysql redis
+```
 
-系统代码全开源无加密，独立部署、二开方便，适用于企业新零售、分销、拼团、砍价，秒杀等各种业务需求。
+`.env.example` 默认映射：MySQL `127.0.0.1:3307`（库名 `single_open`），Redis `127.0.0.1:6380`。
 
-[![](crmeb/crmebimage/demoimage/251201003.jpg)](https://www.crmeb.com/index/java_merchant)
----
+首次创建数据卷时会自动执行 `docker/mysql/init/` 下的 SQL（01 基础库 → 02 促销表 → 03 活动横幅 → 04 业务员 → 05 演示图片）。数据卷已存在时不会重复执行；如需重新初始化，可执行 `docker compose down -v`（会删除本地数据，谨慎操作）。
 
+> 注意：`docker/mysql/init/` 下的 `.sql` 目前也被 `.gitignore` 忽略，全新克隆仓库后需从现有工作区拷贝这些脚本。
 
-### 系统优势
-#### 成熟稳定的架构
-后端：SpringBoot + SpringSecurity，前端：Vue + ElementUI（PC管理端）与uni-app（移动端），多端并行开发，结构清晰。
-#### 规范的接口设计
-提供规范的RESTful API与数据结构，接口复用率高，逻辑层次清晰，便于二次开发与系统集成。
-#### 数据与统计
-集成ECharts实现多维数据看板，支持订单、用户、资金等多维度统计分析，数据可导出，助力运营决策。
-#### 高效开发支持
-支持Vue表单拖拽生成，大幅减少前端重复工作，提升开发效率。
-#### 精细权限控制
-基于Spring Security实现角色权限控制，可精确到按钮级别，保障系统安全。
-#### 高可用设计
-内置Redis队列，有效削峰解耦，提升系统并发能力与稳定性。
+### 2. 启动后端
 
----
+```bash
+cd crmeb
+mvn clean install -DskipTests
 
-### 技术特点
-#### 💻 运行环境及框架：
-~~~
-1.	移动端uniapp开发框架 可生成H5 公众号 微信小程序
-2.	WEB Pc 管理后台使用Vue + Element UI 开发 兼容主流浏览器 ie11+
-3.	后台服务 Java SpringBoot + Mybatis-plus + Mysql + redis
-4.	运行环境 linux和windows等都支持,只要有Java环境和对应的数据库 redis
-5.	运行条件 Java 1.8 Mysql5.7
-~~~
+# 管理端 API（端口 20500）
+cd crmeb-admin && mvn spring-boot:run
 
-#### 🔧 Java项目框架 和 WEB PC 项目运行环境
-~~~
-1. SpringBoot 2.2.6.RELEASE
-2. Maven 3.6.1
-3. swagger-bootstrap-ui 1.0
-4. Mybatis Plus 3.3.1
-5. npm 6
-6. node 14
-7. vue 2.x
-8. element ui 2.13
-~~~
+# 移动端 API（端口 20510）
+cd crmeb-front && mvn spring-boot:run
+```
 
----
+- 管理端 Swagger：<http://localhost:20500/doc.html>
+- 移动端 Swagger：<http://localhost:20510/doc.html>
 
-#### 🧭 项目代码包介绍
-~~~
-1. admin     WEB程序         PC端管理端 VUE + ElementUi
-2. app       移动商城         UniApp标准开发(H5 + 微信小程序)
-3. crmeb     Api            Java SpringBoot + mybatisPlus
-4. 接口文档   Api对应的接口文档也可以部署项目后查看
-5. 移动端 uniapp 开发 使用 HbuilderX 开发
-~~~
+### 3. 启动管理后台
 
+```bash
+cd admin
+npm install
+npm run dev        # http://localhost:9527
+```
 
----
+开发环境接口地址在 `admin/.env.development` 的 `VUE_APP_BASE_API` 中配置（本地开发指向 `http://localhost:20500`）。Docker 开发环境使用 `admin/.env.docker`，通过 devServer 代理转发。
 
-### 系统演示
+### 4. 启动业务员端
 
-![](crmeb/crmebimage/demoimage/c1.jpg)
+```bash
+cd salesman
+npm install
+npm run dev        # http://localhost:5173
+```
 
-管理后台：https://admin.java.crmeb.net <br>
-账号：demo<br>
-密码：crmeb.com<br>
+Vite 已将 `/api` 代理到 `http://localhost:20500`。
 
-H5端：https://java.crmeb.net<br>
+### 5. 运行移动端
 
-### 项目资料
-资料支持<br>
-使用文档：https://doc.crmeb.com/java/crmeb_java/1868<br>
-接口文档：https://s.apifox.cn/f6079100-abee-40fe-959d-846e44f1a048<br>
-数据字典：https://doc.crmeb.com/java/crmeb_java/5410<br>
-二开文档：https://doc.crmeb.com/java<br>
-技术社区：https://www.crmeb.com/ask/thread/list/152<br>
+用 HBuilderX 打开 `app/`，运行到 H5 / 微信小程序 / APP。应用名称为「祺迹优选」，API 地址在 `app/config/app.js` 的 `HTTP_REQUEST_URL` 中配置（本地开发改为 `http://localhost:20510`）。
 
-安装教程<br>
-快速安装视频教程：  [点击查看](https://www.bilibili.com/video/BV1MAiiY5EtP/?spm_id_from=333.1387.search.video_card.click&vd_source=9cea4dcdafd21c93762100c496e0f2a3)<br>
+## 配置说明
 
-安装步骤详解：https://doc.crmeb.com/java/crmeb_java/2154<br>
+### 开发环境
 
----
-### CRMEB开源技术交流
-欢迎加入CRMEB开源技术交流群，扫码进群免费领取接口文档、功能清单、思维导图等资源！
-![](crmeb/crmebimage/demoimage/wellcomJavaGroup.jpg)
+| 文件 | 用途 |
+|------|------|
+| `crmeb/crmeb-admin/src/main/resources/application-dev.yml` | 管理端 API：端口 20500、MySQL 3307、Redis 6380 |
+| `crmeb/crmeb-front/src/main/resources/application-dev.yml` | 移动端 API：端口 20510、MySQL 3307、Redis 6380 |
+| `admin/.env.development` | 管理后台本地接口地址 |
+| `admin/.env.docker` | 管理后台 Docker 开发环境 |
+| `.env` | Docker Compose 变量（已 gitignore，不要提交） |
 
-您还可以在 [CRMEB技术社区](https://www.crmeb.com/ask/thread/list/152) 中提交Bug、交流解决方案、获取官方更新动态，CRMEB技术社区伴您一路前行。
+### 生产环境
 
+`application-prod.yml` 已改为环境变量注入，**禁止在生产配置中提交明文口令**：
 
-[![](crmeb/crmebimage/demoimage/251201002.jpg)](https://www.crmeb.com/index/java_merchant)
+| 变量 | 必填 | 默认值 | 说明 |
+|------|------|--------|------|
+| `DB_PASSWORD` | 是 | 无 | 数据库口令，未设置会启动失败 |
+| `DB_HOST` | 否 | `127.0.0.1` | 数据库地址 |
+| `DB_PORT` | 否 | `3306` | 数据库端口 |
+| `DB_NAME` | 否 | `crmeb` | 数据库名 |
+| `DB_USERNAME` | 否 | `crmeb` | 数据库用户 |
+| `REDIS_HOST` | 否 | `127.0.0.1` | Redis 地址 |
+| `REDIS_PORT` | 否 | `6379` | Redis 端口 |
+| `REDIS_PASSWORD` | 否 | 空 | Redis 口令 |
 
-[![](crmeb/crmebimage/demoimage/251201005.jpg)](https://www.crmeb.com/index/java_merchant)
+生产环境端口为管理端 `20400`、移动端 `20410`，上传目录默认 `/www/server/crmeb/upload/`。完整部署步骤见 [DEPLOY.md](DEPLOY.md)。
 
-[![](crmeb/crmebimage/demoimage/251201004.jpg)](https://www.crmeb.com/index/java_merchant)
+## 数据库脚本
 
+手动部署时按以下顺序导入：
+
+| 顺序 | 脚本 | 说明 |
+|------|------|------|
+| 1 | `crmeb/sql/Crmeb_v1.4.sql` | 基础库（必须最先导入） |
+| 2 | `crmeb/crmeb-common/src/main/resources/sql/promotion_tables.sql` | 买赠 / 满减 / 代金券表 |
+| 3 | `crmeb/sql/activity_banner.sql` | 活动横幅表与菜单 |
+| 4 | `crmeb/sql/salesman_schema.sql` | 业务员表与菜单 |
+| 5 | `crmeb/sql/inventory_tables.sql`、`crmeb/sql/inventory_menu.sql` | 销存 / 库存表与菜单 |
+| 6 | `crmeb/sql/update_menu_names.sql` | 菜单名称调整（按需执行） |
+
+> 注意：根目录 `.gitignore` 默认忽略 `*.sql`，目前仅 `Crmeb_v1.4.sql`、`activity_banner.sql`、`salesman_schema.sql` 已纳入版本管理。全新克隆仓库时，促销和库存脚本需从现有工作区或部署包获取。
+
+## 测试
+
+```bash
+cd crmeb
+
+# 运行全部测试
+mvn test
+
+# 运行单个测试类 / 方法
+mvn -pl crmeb-service test -Dtest=ClassName
+mvn -pl crmeb-service test -Dtest=ClassName#methodName
+```
+
+现有测试覆盖优惠券超发、代金券回滚、订单核销并发、满减计算范围、业务员等关键逻辑。修改订单、库存、优惠券等并发敏感代码时，应补充或更新对应测试。
+
+## 构建与部署
+
+```bash
+# 后端 JAR
+cd crmeb && mvn clean package -DskipTests
+# 产物：crmeb/crmeb-admin/target/Crmeb-admin.jar
+#       crmeb/crmeb-front/target/Crmeb-front.jar
+
+# 管理后台
+cd admin && npm run build:prod     # 产物：admin/dist/
+```
+
+生产部署（宝塔、Nginx、systemd、环境变量）详见 [DEPLOY.md](DEPLOY.md)。
+
+## 相关文档
+
+- 设计与实施记录：`docs/plans/`
+- 生产部署指南：[DEPLOY.md](DEPLOY.md)
+- 接口文档：启动后访问 `/doc.html`
+
+## License
+
+本项目基于 CRMEB 开源商城 Java 版（Apache-2.0）二次开发，遵循 Apache-2.0 协议。
